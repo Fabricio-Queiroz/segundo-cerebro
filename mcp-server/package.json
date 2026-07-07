@@ -1,0 +1,19 @@
+{
+  "name": "segundo-cerebro-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor MCP do Segundo Cérebro — expõe as notas como ferramentas para o Claude",
+  "bin": {
+    "segundo-cerebro-mcp": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.13.0",
+    "@neondatabase/serverless": "^0.10.4",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.1"
+  }
+}

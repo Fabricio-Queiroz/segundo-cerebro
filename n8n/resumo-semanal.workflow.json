@@ -1,0 +1,85 @@
+{
+  "name": "Resumo Semanal - Segundo Cérebro",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [0],
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Todo domingo 18h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3001/api/notas/recentes",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dias",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Buscar notas da semana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsonMode": "raw",
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Junta as notas da semana num único resumo de texto.\nlet notas = $input.all().map((i) => i.json);\n// A API pode devolver o array dentro de um único item; normaliza os dois casos.\nif (notas.length === 1 && Array.isArray(notas[0])) notas = notas[0];\n\nif (!notas.length) {\n  return [{ json: { assunto: 'Segundo Cérebro — semana sem notas', corpo: 'Você não guardou nenhuma nota nos últimos 7 dias.' } }];\n}\n\nconst linhas = notas.map((n) => {\n  const tags = n.tags && n.tags.length ? '  [' + n.tags.join(', ') + ']' : '';\n  return '• ' + n.conteudo + tags;\n});\n\nconst corpo = `Você guardou ${notas.length} nota(s) esta semana:\\n\\n` + linhas.join('\\n');\nconst assunto = `🧠 Segundo Cérebro — ${notas.length} nota(s) na semana`;\n\nreturn [{ json: { assunto, corpo, total: notas.length } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Montar resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "voce@exemplo.com",
+        "toEmail": "voce@exemplo.com",
+        "subject": "={{ $json.assunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.corpo }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Enviar e-mail (configure SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "Todo domingo 18h": {
+      "main": [[{ "node": "Buscar notas da semana", "type": "main", "index": 0 }]]
+    },
+    "Buscar notas da semana": {
+      "main": [[{ "node": "Montar resumo", "type": "main", "index": 0 }]]
+    },
+    "Montar resumo": {
+      "main": [[{ "node": "Enviar e-mail (configure SMTP)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

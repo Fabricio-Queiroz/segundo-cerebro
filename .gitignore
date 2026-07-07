@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+
+# variáveis de ambiente (NUNCA versionar segredos)
+.env
+.env.local
+.env.*.local
+
+# logs e sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
