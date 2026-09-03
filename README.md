@@ -169,4 +169,4 @@ Veja **[`n8n/README.md`](n8n/README.md)** — importe o workflow, configure o en
 
 ---
 
-Feito com [Claude Code](https://claude.com/claude-code) · complementa o [curso de API, MCP e n8n](../curso-mcp/).
+Feito com [Claude Code](https://claude.com/claude-code).
